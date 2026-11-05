@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title th:text="${letter.documentTitle()}">A sealed note</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#211814">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/gift.css">
+</head>
+<body class="tap">
+<main class="sheet" th:classappend="${letter.open() ? letter.kindClass() : 'sealed'}">
+  <p class="eyebrow" th:text="${letter.eyebrow()}">A letter</p>
+  <p class="for">For <strong th:text="${letter.recipientName()}">Asha</strong></p>
+  <p class="from">From <span th:text="${letter.senderName()}">R.</span></p>
+
+  <section th:unless="${letter.open()}" class="seal-block">
+    <div class="wax" aria-hidden="true">
+      <svg viewBox="0 0 64 64" fill="none">
+        <path d="M32 18c3.2-6 12-6.4 15 0 2.2 4.8-.8 9.2-7.2 14.2L32 38.2 24.2 32.2C17.8 27.2 14.8 22.8 17 18c3-6.4 11.8-6 15 0z" fill="#f6efe4"/>
+      </svg>
+    </div>
+    <p class="hint" th:if="${letter.passphraseRequired()}">This note is sealed. It opens with the passphrase you were given.</p>
+    <p class="hint" th:unless="${letter.passphraseRequired()}">This note is folded shut. Open it when you are ready.</p>
+    <p class="alert" th:if="${error}" role="alert" th:text="${error}">That passphrase does not open this note.</p>
+    <form method="post" th:action="${letter.formAction()}">
+      <label th:if="${letter.passphraseRequired()}">Passphrase
+        <input type="password" name="passphrase" autocomplete="current-password" required minlength="4" maxlength="80">
+      </label>
+      <button type="submit" th:text="${letter.passphraseRequired()} ? 'Unseal' : 'Open the note'">Open the note</button>
+    </form>
+  </section>
+
+  <article th:if="${letter.open()}">
+    <h1 th:if="${letter.title()}" th:text="${letter.title()}">Title</h1>
+    <p class="message" th:if="${letter.message()}" th:text="${letter.message()}">Message</p>
+    <audio th:if="${letter.audioUrl()}" controls preload="none" th:src="${letter.audioUrl()}">
+      This browser cannot play the voice note.
+    </audio>
+  </article>
+
+  <p class="footnote">Note <span th:text="${letter.shortCode()}">KEEPSAKE</span>. The sticker only knew the way here.</p>
+</main>
+</body>
+</html>
