@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /g/
+Disallow: /u/
+Disallow: /gifts
+Disallow: /api/

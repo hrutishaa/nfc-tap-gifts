@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Program the sticker</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#161311">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/gift.css">
+</head>
+<body class="studio">
+<main class="wrap">
+  <header class="top">
+    <a class="mark" href="/">NTG</a>
+    <a class="back" th:href="@{/g/{code}(code=${gift.shortCode()})}">Preview the seal</a>
+  </header>
+  <p class="eyebrow">Ready to write</p>
+  <h1>Program the sticker with the link, not the letter.</h1>
+  <p class="lede">An NTAG213 holds this URL. <span th:text="${gift.recipientName()}">Asha</span> opens it from <span th:text="${gift.senderName()}">R.</span>. The words are not on the chip.</p>
+  <p class="alert" th:if="${error}" role="alert" th:text="${error}"></p>
+  <p class="notice" th:if="${notice}" th:text="${notice}"></p>
+
+  <section class="card">
+    <p>
+      <span class="flag" th:text="${gift.kind().eyebrow()}">A letter</span>
+      <span class="flag" th:if="${gift.passphraseRequired()}">Passphrase set</span>
+      <span class="flag" th:unless="${gift.passphraseRequired()}">No passphrase</span>
+      <span class="flag" th:classappend="${gift.ndef().fitsNtag213() ? '' : 'warn'}"
+            th:text="${gift.ndef().fitsNtag213() ? 'Fits an NTAG213' : 'Too big for an NTAG213'}">Fits an NTAG213</span>
+    </p>
+    <h2>Tap URL</h2>
+    <p id="tap-url" class="mono" th:text="${gift.tapUrl()}">http://localhost:8080/g/KEEPSAKE</p>
+    <h2>NDEF URI record</h2>
+    <p id="ndef-message" class="mono" th:text="${gift.ndef().messageHex()}">D1</p>
+    <h2>Type 2 TLV, with terminator</h2>
+    <p id="ndef-tlv" class="mono" th:text="${gift.ndef().tlvHex()}">03</p>
+    <p th:text="${gift.ndef().note()}">This URI record fits.</p>
+    <div class="toolbar">
+      <button type="button" class="ghost" data-copy="tap-url">Copy URL</button>
+      <button type="button" class="ghost" data-copy="ndef-message">Copy NDEF</button>
+      <button type="button" class="ghost" data-copy="ndef-tlv">Copy TLV</button>
+    </div>
+  </section>
+
+  <ol class="steps">
+    <li>Install NXP TagWriter or NFC Tools.</li>
+    <li>Add one URL record and paste the tap URL. Leave the love note off the tag.</li>
+    <li>Write it to the NTAG213. Format the tag first if it is blank, and do not set the lock bits.</li>
+    <li>Read the 7-byte UID in the same app if you want it on file, then bind it below.</li>
+    <li>Lock the phone, tap the sticker, and open the note.</li>
+  </ol>
+
+  <form class="card" method="post" th:action="@{/gifts/{code}/nfc-uid(code=${gift.shortCode()})}">
+    <h2>Bind the sticker UID</h2>
+    <p th:if="${gift.nfcUid()}">Current UID <span class="mono" th:text="${gift.nfcUid()}">04A1</span></p>
+    <label>NFC UID
+      <input name="nfcUid" maxlength="80" placeholder="04:A1:B2:C3:D4:E5:F6" th:value="${gift.nfcUid()}">
+    </label>
+    <label th:if="${adminRequired}">Admin token
+      <input name="adminToken" type="password" autocomplete="off">
+    </label>
+    <div class="actions">
+      <button type="submit">Bind UID</button>
+    </div>
+  </form>
+</main>
+<script src="/js/program.js"></script>
+</body>
+</html>

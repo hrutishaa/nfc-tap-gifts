@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>NFC tap gifts</title>
+  <meta name="description" content="Bind a private note, voice, or wish to an NTAG213 sticker.">
+  <meta name="theme-color" content="#161311">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/gift.css">
+</head>
+<body class="studio">
+<main class="wrap">
+  <header class="top">
+    <a class="mark" href="/">NTG</a>
+    <p>Private notes for a physical tap</p>
+  </header>
+  <h1>A tap, then a note only they can open.</h1>
+  <p class="lede">Program an NTAG213 sticker or keychain with a short link. The tag stores the link. The letter, wish, or voice stays here, and a passphrase can keep the page sealed.</p>
+
+  <form class="card" method="post" action="/gifts">
+    <p class="alert" th:if="${error}" role="alert" th:text="${error}">Something needs a second look.</p>
+    <div class="row">
+      <label>To
+        <input name="recipientName" required maxlength="80" autocomplete="off" th:value="${form.recipientName}">
+      </label>
+      <label>From
+        <input name="senderName" required maxlength="80" autocomplete="name" th:value="${form.senderName}">
+      </label>
+    </div>
+    <div class="fields">
+      <label>Kind
+        <select name="kind">
+          <option value="NOTE" th:selected="${form.kind == 'NOTE'}">Letter</option>
+          <option value="WISH" th:selected="${form.kind == 'WISH'}">Wish</option>
+          <option value="VOICE" th:selected="${form.kind == 'VOICE'}">Voice</option>
+        </select>
+      </label>
+      <label>Title
+        <input name="title" maxlength="120" th:value="${form.title}">
+      </label>
+      <label>Message
+        <textarea name="message" maxlength="4000" th:text="${form.message}"></textarea>
+      </label>
+      <label>Audio URL
+        <input name="audioUrl" type="url" maxlength="500" placeholder="https://example.com/voice.mp3" th:value="${form.audioUrl}">
+      </label>
+      <label>Passphrase
+        <input name="passphrase" type="password" minlength="4" maxlength="80" autocomplete="new-password">
+      </label>
+      <label th:if="${adminRequired}">Admin token
+        <input name="adminToken" type="password" autocomplete="off">
+      </label>
+    </div>
+    <details>
+      <summary>Sticker UID and expiry</summary>
+      <div class="fields">
+        <label>NFC UID
+          <input name="nfcUid" maxlength="80" placeholder="04:A1:B2:C3:D4:E5:F6" th:value="${form.nfcUid}">
+        </label>
+        <label>Expiry (UTC)
+          <input name="expiresAt" type="datetime-local" th:value="${form.expiresAt}">
+        </label>
+      </div>
+    </details>
+    <div class="actions">
+      <button type="submit">Create the gift</button>
+    </div>
+  </form>
+  <footer>
+    <p>After you create a gift, the next page shows the exact URL and NDEF bytes to write. The phone opens a sealed page; the words appear only after Open.</p>
+  </footer>
+</main>
+</body>
+</html>
